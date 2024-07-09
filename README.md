@@ -25,8 +25,7 @@ Before starting the installation, make sure you have the following requirements 
 2. change the url token and org in the .env file
 3. add the sensor family to the 3d model created
 4. change the properties according to the queries made in the database
-5. export the model in IFC format
-there is an example created of what the final model should look like, go to public and download the Saobento.ifc file, in that same folder you'll find the sensor families created in revit.
+5. export the model in IFC format, there is an example created of what the final model should look like, go to public and download the Saobento.ifc file, in that same folder you'll find the sensor families created in revit.
 
 ## Installation
 To install the application, follow the steps below:
