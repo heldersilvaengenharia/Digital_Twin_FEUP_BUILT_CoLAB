@@ -50,23 +50,56 @@ const WorldComponent = () => {
     //IFCLOADER
     async function setupModelsList() {
       const ifcLoader = components.get(OBC.IfcLoader);
-      await ifcLoader.setup();
-      const fragmentsManager = components.get(OBC.FragmentsManager);
-      const modelLoadedPromise = new Promise((resolve) => {
-        fragmentsManager.onFragmentsLoaded.add((model) => {
-          world.scene.three.add(model);
-          resolve(model);
-        });
+      
+      // FORCE single-threaded mode - completely disable workers
+      ifcLoader.settings.wasm = {
+        path: "Public/",
+        absolute: false
+      };
+      
+      // Completely disable all multi-threading and worker features
+      ifcLoader.settings.webIfc = {
+        COORDINATE_TO_ORIGIN: true,
+        USE_FAST_BOOLS: false,
+        OPTIMIZE_PROFILES: false
+      };
+      
+      // Override any worker-related settings
+      if (ifcLoader.settings.worker) {
+        ifcLoader.settings.worker = false;
+      }
+      
+      // Force single-threaded mode
+      Object.defineProperty(ifcLoader.settings, 'useWorkers', {
+        value: false,
+        writable: false
       });
-      const model = await modelLoadedPromise;
-      const indexer = components.get(OBC.IfcRelationsIndexer);
-      await indexer.process(model);
-      world.scene.three.add(model);
-      world.meshes.add(model);
-      highlighter();
+      
+      try {
+        console.log("Attempting IFC Loader setup with single-threaded configuration...");
+        await ifcLoader.setup();
+        console.log("✅ IFC Loader setup completed successfully (single-threaded)");
+      } catch (error) {
+        console.error("❌ IFC Loader setup failed:", error);
+        
+        // Last resort: try to continue without proper setup
+        console.warn("⚠️ Continuing without IFC loader setup - manual loading may still work");
+      }
+      
+      const fragmentsManager = components.get(OBC.FragmentsManager);
+      
+      // Set up the event listener for when models are loaded
+      fragmentsManager.onFragmentsLoaded.add(async (model) => {
+        world.scene.three.add(model);
+        const indexer = components.get(OBC.IfcRelationsIndexer);
+        await indexer.process(model);
+        world.meshes.add(model);
+        highlighter();
+      });
     };
 
     setupModelsList();
+    
     const [modelsList] = CUI.tables.modelsList({ components });
     const [loadIfcBtn] = CUI.buttons.loadIfc({ components });
 

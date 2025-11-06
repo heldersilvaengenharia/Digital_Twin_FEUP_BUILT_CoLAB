@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+.env
+
+# Auto-generated web-ifc files (copied by setup scripts)
+Public/web-ifc*.js
+Public/web-ifc*.wasm
